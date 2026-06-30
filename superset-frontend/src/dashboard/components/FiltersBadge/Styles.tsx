@@ -116,6 +116,7 @@ export const FiltersDetailsContainer = styled.div`
     min-width: 200px;
     max-width: 300px;
     overflow-x: hidden;
+    outline: none;
 
     color: ${theme.colorText};
   `}

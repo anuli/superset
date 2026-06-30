@@ -187,6 +187,7 @@ const DetailsPanelPopover = ({
       onOpenChange={handleVisibility}
       placement="bottomRight"
       trigger={['hover']}
+      overlayInnerStyle={{ outline: 'none' }}
       data-test="filter-status-popover"
     >
       {children}
