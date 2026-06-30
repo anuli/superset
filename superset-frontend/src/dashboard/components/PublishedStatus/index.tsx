@@ -18,6 +18,7 @@
  */
 import { useCallback } from 'react';
 import { t } from '@apache-superset/core/translation';
+import { useTheme } from '@apache-superset/core/theme';
 import { Tooltip, PublishedLabel } from '@superset-ui/core/components';
 import { HeaderProps, HeaderDropdownProps } from '../Header/types';
 
@@ -50,6 +51,7 @@ export default function PublishedStatus({
   isPublished,
   savePublished,
 }: DashboardPublishedStatusType) {
+  const theme = useTheme();
   const togglePublished = useCallback(() => {
     savePublished(dashboardId, !isPublished);
   }, [dashboardId, isPublished, savePublished]);
@@ -63,6 +65,7 @@ export default function PublishedStatus({
           id="unpublished-dashboard-tooltip"
           placement="bottom"
           title={draftButtonTooltip}
+          overlayStyle={{ fontSize: theme.fontSizeSM }}
         >
           <div>
             <PublishedLabel
@@ -78,6 +81,7 @@ export default function PublishedStatus({
         id="unpublished-dashboard-tooltip"
         placement="bottom"
         title={draftDivTooltip}
+        overlayStyle={{ fontSize: theme.fontSizeSM }}
       >
         <div>
           <PublishedLabel isPublished={isPublished} />
@@ -93,6 +97,7 @@ export default function PublishedStatus({
         id="published-dashboard-tooltip"
         placement="bottom"
         title={publishedTooltip}
+        overlayStyle={{ fontSize: theme.fontSizeSM }}
       >
         <div>
           <PublishedLabel isPublished={isPublished} onClick={togglePublished} />
