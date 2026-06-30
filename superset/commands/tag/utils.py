@@ -54,6 +54,41 @@ def to_object_model(
     return None
 
 
+def validate_object_access(
+    object_type: ObjectType,
+    object_id: int,
+    exceptions: list[Any],
+    error_cls: type[Exception],
+) -> None:
+    """Validate that the current user has access to the tagged object.
+
+    :param object_type: The type of the tagged object.
+    :param object_id: The ID of the tagged object.
+    :param exceptions: Mutable list to which errors are appended.
+    :param error_cls: Exception class used when access is denied or unsupported.
+    """
+    target_object = to_object_model(object_type, object_id, skip_base_filter=True)
+    if not target_object:
+        # Allow operation on stale references; no object to authorize against
+        return
+
+    try:
+        if object_type == ObjectType.dashboard:
+            security_manager.raise_for_access(dashboard=target_object)
+        elif object_type == ObjectType.chart:
+            security_manager.raise_for_access(chart=target_object)
+        elif object_type == ObjectType.query:
+            security_manager.raise_for_access(query=target_object)
+        elif object_type == ObjectType.dataset:
+            security_manager.raise_for_access(datasource=target_object)
+        else:
+            exceptions.append(
+                error_cls(f"Access validation not supported for {object_type}")
+            )
+    except SupersetSecurityException:
+        exceptions.append(error_cls(f"Access denied for {object_type} {object_id}"))
+
+
 def current_user_can_modify_object(model: Any) -> bool:
     """Whether the current user may create/modify tag relationships on ``model``.
 
