@@ -74,7 +74,11 @@ from superset.datasets.schemas import (
     GetOrCreateDatasetSchema,
     openapi_spec_methods_override,
 )
-from superset.exceptions import SupersetSyntaxErrorException, SupersetTemplateException
+from superset.exceptions import (
+    SupersetSecurityException,
+    SupersetSyntaxErrorException,
+    SupersetTemplateException,
+)
 from superset.jinja_context import BaseTemplateProcessor, get_template_processor
 from superset.utils import json
 from superset.utils.core import parse_boolean_string, sanitize_cookie_token
@@ -771,7 +775,7 @@ class DatasetRestApi(BaseSupersetModelRestApi):
             # Check ownership
             try:
                 security_manager.raise_for_ownership(dataset)
-            except Exception:  # pylint: disable=broad-except
+            except SupersetSecurityException:
                 return self.response_403()
 
             # Detect formats

@@ -113,7 +113,10 @@ class UpdateDatabaseCommand(BaseCommand):
                 db_connection=database,
             ).run()
         except (OAuth2RedirectError, MissingOAuth2TokenError):
-            pass
+            logger.info(
+                "OAuth2 redirect during permission sync for database %s; skipping",
+                self._model_id,
+            )
 
         return database
 

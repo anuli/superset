@@ -212,7 +212,7 @@ class Slice(  # pylint: disable=too-many-public-methods
             data = viz.data if viz else self.form_data
             self.token = utils.get_form_data_token(data)
         except Exception as ex:  # pylint: disable=broad-except
-            logger.exception(ex)
+            logger.exception("Failed to load viz data for slice %s", self.id)
             data["error"] = str(ex)
         return {
             "cache_timeout": self.cache_timeout,
@@ -263,9 +263,8 @@ class Slice(  # pylint: disable=too-many-public-methods
         form_data: dict[str, Any] = {}
         try:
             form_data = json.loads(self.params)
-        except Exception as ex:  # pylint: disable=broad-except
-            logger.error("Malformed json in slice's params", exc_info=True)
-            logger.exception(ex)
+        except (json.JSONDecodeError, TypeError):
+            logger.exception("Malformed json in slice's params for slice %s", self.id)
         form_data.update(
             {
                 "slice_id": self.id,
@@ -285,9 +284,11 @@ class Slice(  # pylint: disable=too-many-public-methods
                 return self.get_query_context_factory().create(
                     **{**json.loads(self.query_context), "current_slice": self}
                 )
-            except json.JSONDecodeError as ex:
-                logger.error("Malformed json in slice's query context", exc_info=True)
-                logger.exception(ex)
+            except json.JSONDecodeError:
+                logger.exception(
+                    "Malformed json in slice's query context for slice %s",
+                    self.id,
+                )
         return None
 
     def get_explore_url(
@@ -328,7 +329,7 @@ class Slice(  # pylint: disable=too-many-public-methods
     @property
     def slice_link(self) -> Markup:
         name = escape(self.chart)
-        return Markup(f'<a href="{self.url}">{name}</a>')
+        return Markup(f'<a href="{self.url}">{name}</a>')  # noqa: S704
 
     @property
     def icons(self) -> str:

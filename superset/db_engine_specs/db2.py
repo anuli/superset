@@ -138,9 +138,8 @@ class Db2EngineSpec(BaseEngineSpec):
             return comment[0]
         except IndexError:
             return comment
-        except Exception as ex:  # pylint: disable=broad-except
-            logger.error("Unexpected error while fetching table comment", exc_info=True)
-            logger.exception(ex)
+        except Exception:  # pylint: disable=broad-except
+            logger.exception("Unexpected error while fetching table comment")
             return comment
 
     @classmethod

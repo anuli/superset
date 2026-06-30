@@ -46,6 +46,7 @@ from sqlalchemy import (
 from sqlalchemy.engine.url import URL
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import backref, relationship
+from sqlalchemy.orm.exc import DetachedInstanceError, ObjectDeletedError
 from sqlalchemy.sql.elements import ColumnElement, literal_column
 from superset_core.queries.models import (
     Query as CoreQuery,
@@ -519,7 +520,7 @@ class SavedQuery(
 
     @property
     def pop_tab_link(self) -> Markup:
-        return Markup(
+        return Markup(  # noqa: S704
             f"""
             <a href="/sqllab?savedQueryId={self.id}">
                 <i class="fa fa-link"></i>
@@ -600,7 +601,7 @@ class TabState(AuditMixinNullable, ExtraJSONMixin, Model):
         try:
             if self.latest_query:
                 latest_query = self.latest_query.to_dict()
-        except Exception:
+        except (AttributeError, ObjectDeletedError, DetachedInstanceError):
             query = self.__dict__.get("latest_query")
             logger.warning(
                 "Failed to load/serialize latest_query for tab state %s "
