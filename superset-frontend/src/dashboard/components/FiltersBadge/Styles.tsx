@@ -118,6 +118,13 @@ export const FiltersDetailsContainer = styled.div`
     overflow-x: hidden;
 
     color: ${theme.colorText};
+
+    &:focus {
+      outline: none;
+    }
+    &:focus-visible {
+      outline: 2px solid ${theme.colorPrimary};
+    }
   `}
 `;
 
