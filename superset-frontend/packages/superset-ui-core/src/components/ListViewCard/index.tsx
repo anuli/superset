@@ -32,6 +32,12 @@ const ActionsWrapper = styled.div`
   justify-content: flex-end;
 `;
 
+const DescriptionWrapper = styled.div`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
 // Styling part 2: Use CSS when necessary
 const StyledCard = styled(Card)`
   ${({ theme }) => `
@@ -259,7 +265,11 @@ function ListViewCard({
               </div>
             </TitleContainer>
           }
-          description={description}
+          description={
+            <Tooltip title={description}>
+              <DescriptionWrapper>{description}</DescriptionWrapper>
+            </Tooltip>
+          }
           avatar={avatar || null}
         />
       )}
