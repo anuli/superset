@@ -15,26 +15,54 @@ jobs:
         if: >
           github.event.action == 'labeled' &&
           github.event.label.name != '#bug:cosmetic'
-        run: |
-          echo "Label added was '${{ github.event.label.name }}', not '#bug:cosmetic'. Skipping."
-          exit 0
+        run: echo "Skipping — irrelevant label added."
 
       - name: Create Devin session
         id: create_session
         env:
           DEVIN_API_TOKEN: ${{ secrets.DEVIN_API_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          REPO: ${{ github.repository }}
         run: |
+          PROMPT=$(cat <<'PROMPT_END'
+          Fix cosmetic / UI bug #ISSUE_NUMBER_PLACEHOLDER in REPO_PLACEHOLDER.
+
+          Issue title: ISSUE_TITLE_PLACEHOLDER
+
+          Issue URL: ISSUE_URL_PLACEHOLDER
+
+          Instructions:
+          1. Clone the repo and check out the master branch.
+          2. Read the issue carefully. Identify the affected React component(s) or CSS/styled-component file(s).
+          3. Make the minimal change needed to fix the visual defect described in the issue.
+          4. Follow existing code conventions — use styled-components or Emotion where the surrounding code does, reuse theme tokens from superset-frontend/src/theme.ts when available.
+          5. Build the frontend (npm run build in superset-frontend/) to verify there are no compile errors.
+          6. Run any related unit tests (npm test -- --watchAll=false).
+          7. Create a PR targeting the master branch with the title: fix(ui): ISSUE_TITLE_PLACEHOLDER
+             Reference #ISSUE_NUMBER_PLACEHOLDER in the PR body.
+          PROMPT_END
+          )
+
+          PROMPT="${PROMPT//ISSUE_NUMBER_PLACEHOLDER/$ISSUE_NUMBER}"
+          PROMPT="${PROMPT//ISSUE_TITLE_PLACEHOLDER/$ISSUE_TITLE}"
+          PROMPT="${PROMPT//ISSUE_URL_PLACEHOLDER/$ISSUE_URL}"
+          PROMPT="${PROMPT//REPO_PLACEHOLDER/$REPO}"
+
+          PAYLOAD=$(python3 -c "
+          import json, sys
+          print(json.dumps({
+              'prompt': sys.stdin.read(),
+              'tags': ['cosmetic-fix', 'issue:' + '$ISSUE_NUMBER']
+          }))
+          " <<< "$PROMPT")
+
           RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
             "https://api.devin.ai/v1/sessions" \
             -H "Authorization: Bearer $DEVIN_API_TOKEN" \
             -H "Content-Type: application/json" \
-            -d "$(cat <<EOF
-          {
-            "prompt": "Fix cosmetic / UI bug #${{ github.event.issue.number }} in ${{ github.repository }}.\n\nIssue title: ${{ github.event.issue.title }}\n\nIssue URL: ${{ github.event.issue.html_url }}\n\nInstructions:\n1. Clone ${{ github.repository }} and check out the master branch.\n2. Read the issue carefully. Identify the affected React component(s) or CSS/styled-component file(s).\n3. Make the minimal change needed to fix the visual defect described in the issue.\n4. Follow existing code conventions — use styled-components or Emotion where the surrounding code does, reuse theme tokens from superset-frontend/src/theme.ts when available.\n5. Build the frontend (npm run build in superset-frontend/) to verify there are no compile errors.\n6. Run any related unit tests (npm test -- --watchAll=false).\n7. Create a PR targeting the master branch with the title: fix(ui): ${{ github.event.issue.title }}\n   Reference #${{ github.event.issue.number }} in the PR body.",
-            "tags": ["cosmetic-fix", "issue:${{ github.event.issue.number }}"]
-          }
-          EOF
-          )")
+            -d "$PAYLOAD")
 
           HTTP_CODE=$(echo "$RESPONSE" | tail -1)
           BODY=$(echo "$RESPONSE" | sed '$d')
@@ -42,7 +70,6 @@ jobs:
           if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
             SESSION_ID=$(echo "$BODY" | python3 -c "import sys,json; print(json.load(sys.stdin).get('session_id',''))")
             SESSION_URL=$(echo "$BODY" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('url', f'https://app.devin.ai/sessions/{d.get(\"session_id\",\"\")}'))")
-            echo "session_id=$SESSION_ID" >> "$GITHUB_OUTPUT"
             echo "session_url=$SESSION_URL" >> "$GITHUB_OUTPUT"
           else
             echo "::error::Devin API returned HTTP $HTTP_CODE: $BODY"
@@ -50,6 +77,8 @@ jobs:
           fi
 
       - name: Comment on issue
+        env:
+          SESSION_URL: ${{ steps.create_session.outputs.session_url }}
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
         with:
           script: |
@@ -57,5 +86,5 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `🔧 Devin session created to fix this cosmetic bug.\n\nSession: ${{ steps.create_session.outputs.session_url }}`
+              body: `Devin session created to fix this cosmetic bug.\n\nSession: ${process.env.SESSION_URL}`
             });
