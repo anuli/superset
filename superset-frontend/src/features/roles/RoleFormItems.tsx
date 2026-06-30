@@ -61,6 +61,7 @@ export const PermissionsField = ({
         options={options}
         loading={loading}
         getPopupContainer={trigger => trigger.closest('.ant-modal-content')}
+        popupMatchSelectWidth={false}
         data-test="permissions-select"
       />
     </FormItem>
