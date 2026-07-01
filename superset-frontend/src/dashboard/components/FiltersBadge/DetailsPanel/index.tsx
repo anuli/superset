@@ -20,7 +20,7 @@ import { RefObject, useEffect, useRef, KeyboardEvent } from 'react';
 
 import { useSelector } from 'react-redux';
 import { t } from '@apache-superset/core/translation';
-import { useTheme } from '@apache-superset/core/theme';
+
 import { List, Popover } from '@superset-ui/core/components';
 import {
   FiltersContainer,
@@ -120,7 +120,6 @@ const DetailsPanelPopover = ({
 
   const indicatorKey = (indicator: Indicator): string =>
     `${indicator.column} - ${indicator.name}`;
-  const theme = useTheme();
   const content = (
     <FiltersDetailsContainer
       ref={popoverContentRef}
@@ -181,7 +180,6 @@ const DetailsPanelPopover = ({
 
   return (
     <Popover
-      color={theme.colorBgElevated}
       content={content}
       open={popoverVisible}
       onOpenChange={handleVisibility}
