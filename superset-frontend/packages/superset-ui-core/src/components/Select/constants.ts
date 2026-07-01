@@ -37,6 +37,7 @@ export const DROPDOWN_ALIGN_BOTTOM: SelectProps['dropdownAlign'] = {
   points: ['tl', 'bl'],
   offset: [0, 4],
   overflow: { adjustX: 0, adjustY: 1 },
+  htmlRegion: 'visibleFirst',
 };
 
 export const SELECT_ALL_OPTION = {
