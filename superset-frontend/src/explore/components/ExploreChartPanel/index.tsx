@@ -465,19 +465,18 @@ const ExploreChartPanel = ({
           />
         </ChartHeaderExtension>
         {renderChart()}
-        {!chart.chartStatus || chart.chartStatus !== 'loading' ? (
-          <div
-            css={css`
-              display: flex;
-              justify-content: flex-end;
-              padding-top: ${theme.sizeUnit * 2}px;
-            `}
-          >
-            <LastQueriedLabel
-              queriedDttm={chart.queriesResponse?.[0]?.queried_dttm ?? null}
-            />
-          </div>
-        ) : null}
+        <div
+          css={css`
+            display: flex;
+            justify-content: flex-end;
+            padding-top: ${theme.sizeUnit * 2}px;
+            min-height: ${theme.sizeUnit * 2 + theme.fontSizeSM + theme.sizeUnit}px;
+          `}
+        >
+          <LastQueriedLabel
+            queriedDttm={chart.queriesResponse?.[0]?.queried_dttm ?? null}
+          />
+        </div>
       </div>
     ),
     [
@@ -494,6 +493,7 @@ const ExploreChartPanel = ({
       formData?.matrixify_mode_columns,
       renderChart,
       theme.sizeUnit,
+      theme.fontSizeSM,
     ],
   );
 
