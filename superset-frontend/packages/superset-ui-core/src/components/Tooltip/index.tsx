@@ -19,19 +19,27 @@
 import { forwardRef } from 'react';
 import { Tooltip as AntdTooltip } from 'antd';
 import type { TooltipRef } from 'antd/es/tooltip';
+import { useTheme } from '@apache-superset/core/theme';
 
 import type { TooltipProps, TooltipPlacement } from './types';
 
 export const Tooltip = forwardRef<TooltipRef, TooltipProps>(
-  ({ overlayStyle, ...props }, ref) => (
-    <AntdTooltip
-      ref={ref}
-      styles={{
-        body: { overflow: 'hidden', textOverflow: 'ellipsis' },
-        root: overlayStyle ?? {},
-      }}
-      {...props}
-    />
-  ),
+  ({ overlayStyle, ...props }, ref) => {
+    const theme = useTheme();
+    return (
+      <AntdTooltip
+        ref={ref}
+        styles={{
+          body: {
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            fontSize: theme.fontSize,
+          },
+          root: overlayStyle ?? {},
+        }}
+        {...props}
+      />
+    );
+  },
 );
 export type { TooltipProps, TooltipPlacement };

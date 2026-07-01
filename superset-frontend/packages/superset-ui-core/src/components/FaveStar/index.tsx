@@ -27,7 +27,7 @@ import type { FaveStarProps } from './types';
 
 const StyledLink = styled.a`
   ${({ theme }) => css`
-    font-size: ${theme.fontSizeXL}px;
+    font-size: ${theme.fontSize}px;
     display: flex;
     padding: 0 0 0 ${theme.sizeUnit * 2}px;
   `};
